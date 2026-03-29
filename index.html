@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Saswat Finance — Dairy Loan IVR</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f4fa;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;}
+#wrap{width:100%;max-width:430px;background:#fff;border:1px solid #dde3ef;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(26,58,107,0.10);}
+.hdr{background:#1a3a6b;padding:12px 18px;display:flex;align-items:center;gap:10px;}
+.sf-logo{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;letter-spacing:0.5px;flex-shrink:0;}
+.hdr-text{flex:1;}
+.hdr-name{color:#fff;font-size:14px;font-weight:600;line-height:1.2;}
+.hdr-tag{color:rgba(255,255,255,0.6);font-size:11px;}
+.hdr-right{text-align:right;}
+.timer{color:rgba(255,255,255,0.7);font-size:12px;font-family:'Courier New',monospace;}
+.call-live{color:#5DCAA5;font-size:10px;letter-spacing:0.5px;}
+.prog{display:flex;gap:3px;padding:8px 18px;background:#f0f4fa;border-bottom:1px solid #dde3ef;}
+.pdot{height:3px;flex:1;border-radius:2px;background:#d0d8e8;transition:background 0.3s;}
+.pdot.done{background:#1a3a6b;}
+.pdot.active{background:#6a90cc;}
+.screen{background:linear-gradient(160deg,#1a3a6b 0%,#0d2349 100%);padding:16px 18px 14px;min-height:120px;display:flex;flex-direction:column;gap:6px;}
+.scr-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.1);border-radius:20px;padding:3px 10px;width:fit-content;font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:0.5px;}
+.scr-dot{width:6px;height:6px;border-radius:50%;background:#5DCAA5;}
+.prompt{color:#fff;font-size:14px;line-height:1.6;white-space:pre-line;}
+.subprompt{color:rgba(255,255,255,0.55);font-size:11px;margin-top:2px;}
+.inp-zone{padding:14px 18px;border-bottom:1px solid #eef1f7;min-height:66px;display:flex;flex-direction:column;gap:6px;}
+.btn-grid{display:flex;gap:7px;flex-wrap:wrap;}
+.kbtn{padding:7px 13px;border:1px solid #d0d8e8;border-radius:8px;background:#f5f7fc;color:#1a2a4a;font-size:13px;cursor:pointer;transition:all 0.15s;font-family:inherit;}
+.kbtn:hover{background:#e8edf8;}
+.kbtn.sel{background:#1a3a6b;color:#fff;border-color:#1a3a6b;}
+.num-row{display:flex;align-items:center;gap:8px;}
+.num-row input{flex:1;min-width:0;padding:7px 10px;border:1px solid #d0d8e8;border-radius:8px;font-size:14px;background:#fff;color:#1a2a4a;font-family:inherit;}
+.num-row input.error{border-color:#E24B4A;}
+.num-unit{font-size:12px;color:#7a8aaa;white-space:nowrap;}
+.hash-btn{padding:7px 13px;background:#1a3a6b;color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;}
+.err-msg{font-size:11px;color:#E24B4A;min-height:16px;}
+.log{padding:10px 18px;max-height:160px;overflow-y:auto;display:flex;flex-direction:column;}
+.lrow{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #eef1f7;}
+.lrow:last-child{border-bottom:none;}
+.lk{color:#7a8aaa;}
+.lv{color:#1a2a4a;font-weight:600;}
+.result{padding:14px 18px;display:none;flex-direction:column;gap:11px;}
+.r-title{font-size:15px;font-weight:600;color:#1a2a4a;}
+.r-score-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.r-score-lbl{font-size:12px;color:#7a8aaa;}
+.r-score-val{font-size:14px;font-weight:600;color:#1a2a4a;}
+.sbar-bg{background:#eef1f7;border-radius:4px;height:7px;overflow:hidden;}
+.sbar{height:100%;border-radius:4px;transition:width 1.2s ease;}
+.mrow{display:flex;justify-content:space-between;align-items:center;}
+.mlbl{font-size:12px;color:#7a8aaa;}
+.mval{font-size:13px;font-weight:600;color:#1a2a4a;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+.b-green{background:#e1f5ee;color:#085041;}
+.b-amber{background:#faeeda;color:#633806;}
+.b-red{background:#fcebeb;color:#501313;}
+.ref-box{background:#f5f7fc;border-radius:8px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;border:1px solid #dde3ef;}
+.ref-lbl{font-size:11px;color:#7a8aaa;}
+.ref-id{font-size:13px;font-family:'Courier New',monospace;color:#1a2a4a;font-weight:600;}
+.foot{display:flex;gap:8px;padding:11px 18px 14px;border-top:1px solid #eef1f7;}
+.fbtn{flex:1;padding:9px 6px;border:1px solid #d0d8e8;border-radius:8px;background:#f5f7fc;font-size:12px;cursor:pointer;color:#1a2a4a;font-family:inherit;}
+.fbtn:hover{background:#e8edf8;}
+.fbtn.pri{background:#1a3a6b;color:#fff;border-color:#1a3a6b;}
+.fbtn.pri:hover{background:#0d2349;}
+.log::-webkit-scrollbar{width:4px;}
+.log::-webkit-scrollbar-track{background:transparent;}
+.log::-webkit-scrollbar-thumb{background:#d0d8e8;border-radius:2px;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="hdr">
+    <div class="sf-logo">SF</div>
+    <div class="hdr-text">
+      <div class="hdr-name">Saswat Finance</div>
+      <div class="hdr-tag" id="hdr-tag">Dairy Loan IVR &middot; 1800-103-SASWAT</div>
+    </div>
+    <div class="hdr-right">
+      <div class="call-live" id="call-live">&#9679; LIVE</div>
+      <div class="timer" id="timer">00:00</div>
+    </div>
+  </div>
+  <div class="prog" id="prog"></div>
+  <div class="screen">
+    <div class="scr-badge"><div class="scr-dot"></div><span id="ivr-label">IVR PROMPT</span></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="subprompt" id="subprompt"></div>
+  </div>
+  <div class="inp-zone" id="inp-zone"></div>
+  <div class="log" id="log"></div>
+  <div class="result" id="result">
+    <div class="r-title" id="r-title"></div>
+    <div>
+      <div class="r-score-row">
+        <span class="r-score-lbl" id="r-score-lbl">Credit score</span>
+        <span class="r-score-val" id="r-score">&#8212;</span>
+      </div>
+      <div class="sbar-bg"><div class="sbar" id="sbar" style="width:0%"></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:7px" id="r-rows"></div>
+    <div class="ref-box" id="r-ref" style="display:none">
+      <span class="ref-lbl" id="r-ref-lbl">Saswat Finance Ref. ID</span>
+      <span class="ref-id" id="r-refid"></span>
+    </div>
+  </div>
+  <div class="foot" id="foot" style="display:none">
+    <button class="fbtn" id="btn-score" onclick="showScoreInfo()">Score method</button>
+    <button class="fbtn pri" id="btn-newcall" onclick="reset()">New call</button>
+  </div>
+</div>
+
+<script>
+// ─── TRANSLATIONS ────────────────────────────────────────────────────────────
+var T = {
+  en: {
+    ivrLabel: 'IVR PROMPT',
+    callLive: '● LIVE',
+    hdrTag: 'Dairy Loan IVR · 1800-103-SASWAT',
+    welcome: 'नमस्ते / ನಮಸ್ಕಾರ / नमस्कार\n\nWelcome to Saswat Finance — empowering dairy farmers across rural India. This call will assess your eligibility for a dairy loan.',
+    welcomeSub: 'Please respond using your mobile keypad.',
+    pressHash: 'Press #',
+    scoreBtn: 'Score method',
+    newCallBtn: 'New call',
+    scoreLbl: 'Credit score',
+    refLbl: 'Saswat Finance Ref. ID',
+    errRange: 'Please enter between',
+    errAnd: 'and',
+    statusApproved: 'Approved for assessment',
+    statusReview: 'Manual review required',
+    statusRisk: 'Further verification needed',
+    titleElig: 'Preliminary assessment: Eligible',
+    titleReview: 'Requires field review',
+    titleRisk: 'High risk — further verification needed',
+    titleInelig: 'Not eligible for dairy loan',
+    titleCancel: 'Call cancelled',
+    msgComplete: 'Thank you. Your application has been submitted to Saswat Finance successfully.',
+    msgCompleteSub: 'A Saswat Finance field officer will contact you within 2 working days.',
+    msgInelig: 'We are unable to proceed. Cattle ownership is required for a Saswat Finance dairy loan.',
+    msgIneligSub: 'Please call back once you have purchased cattle. Thank you for calling Saswat Finance.',
+    msgCancel: 'Your call has been cancelled. Thank you for contacting Saswat Finance.',
+    msgCancelSub: 'Call us again at 1800-103-SASWAT anytime.',
+    lblEligibility: 'Eligibility',
+    lblMonthly: 'Est. monthly income',
+    lblMaxLoan: 'Recommended max loan',
+    lblInsurance: 'Cattle insurance',
+    lblInsuranceVal: 'Requested',
+    lblState: 'State',
+    ntcSkip: 'N/A (NTC)',
+    scoreInfo: 'Saswat Finance IVR — Credit Score Factors\n\nBase score: 35\nCattle count: up to +15\nDaily milk income: up to +20\nNTC (new-to-credit) bonus: +8\nClean repayment history: up to +18\nNo existing loans: +7\nDebt-service coverage ratio: up to +10\n\nMax total: 100\nEligible ≥ 65  |  Review: 45–64  |  High risk < 45',
+    steps: [
+      {
+        id:'lang', key:'Language',
+        prompt:'Press 1 for English\nPress 2 for Hindi — हिंदी\nPress 3 for Marathi — मराठी\nPress 4 for Kannada — ಕನ್ನಡ',
+        sub:'Select your preferred language / अपनी भाषा चुनें',
+        type:'choice',
+        choices:[{l:'1 — English',v:'English'},{l:'2 — Hindi',v:'Hindi'},{l:'3 — Marathi',v:'Marathi'},{l:'4 — Kannada',v:'Kannada'}]
+      },
+      {
+        id:'state', key:'State',
+        prompt:'Press 1 — Uttar Pradesh\nPress 2 — Rajasthan\nPress 3 — Maharashtra\nPress 4 — Karnataka',
+        sub:'Select the state where you operate',
+        type:'choice',
+        choices:[{l:'1 — Uttar Pradesh',v:'Uttar Pradesh'},{l:'2 — Rajasthan',v:'Rajasthan'},{l:'3 — Maharashtra',v:'Maharashtra'},{l:'4 — Karnataka',v:'Karnataka'}]
+      },
+      {
+        id:'borrower', key:'Borrower type',
+        prompt:'Press 1 if you are a Dairy Farmer\nPress 2 if you are a Micro/Nano Entrepreneur\nPress 3 if you are both',
+        sub:'Saswat Finance serves both dairy farmers and rural entrepreneurs',
+        type:'choice',
+        choices:[{l:'1 — Dairy farmer',v:'Dairy farmer'},{l:'2 — Micro/nano entrepreneur',v:'Micro entrepreneur'},{l:'3 — Both',v:'Farmer + entrepreneur'}]
+      },
+      {
+        id:'cattle', key:'Owns cattle',
+        prompt:'Press 1 — Yes, I own cattle\nPress 2 — No cattle owned',
+        sub:'Cattle ownership is required for a Saswat Finance dairy loan',
+        type:'choice',
+        choices:[{l:'1 — Yes',v:'Yes'},{l:'2 — No',v:'No'}]
+      },
+      {id:'cattle_n',key:'Number of cattle',prompt:'Enter number of cattle you own, then press #',sub:'Count all cows and buffaloes',type:'number',min:1,max:500,unit:'cattle',ph:'e.g. 5'},
+      {
+        id:'loan_type', key:'Loan purpose',
+        prompt:'Press 1 — Cattle purchase loan\nPress 2 — Feed & fodder loan\nPress 3 — Equipment / tractor loan\nPress 4 — Working capital (business)',
+        sub:'Select the loan product you need',
+        type:'choice',
+        choices:[{l:'1 — Cattle purchase',v:'Cattle purchase'},{l:'2 — Feed & fodder',v:'Feed & fodder'},{l:'3 — Equipment/tractor',v:'Equipment loan'},{l:'4 — Working capital',v:'Working capital'}]
+      },
+      {id:'milk',key:'Daily milk production',prompt:'Enter your average daily milk production in litres, then press #',sub:'Average over the last 30 days',type:'number',min:0,max:5000,unit:'litres/day',ph:'e.g. 40'},
+      {id:'rate',key:'Milk selling rate',prompt:'Enter the rate at which you sell milk (₹ per litre), then press #',sub:'Price received from cooperative, MCC, or private buyer',type:'number',min:20,max:120,unit:'₹ per litre',ph:'e.g. 35'},
+      {
+        id:'ntc', key:'Credit history',
+        prompt:'Press 1 — I have a formal loan history\nPress 2 — I am new to formal credit (NTC)',
+        sub:'New-to-credit (NTC) borrowers are welcome at Saswat Finance',
+        type:'choice',
+        choices:[{l:'1 — Has credit history',v:'Has history'},{l:'2 — New to credit (NTC)',v:'NTC'}]
+      },
+      {
+        id:'repay', key:'Repayment history',
+        prompt:'Press 1 — Never missed a payment\nPress 2 — Missed 1–2 payments\nPress 3 — Missed 3 or more',
+        sub:'This helps Saswat Finance assess your credit reliability',
+        type:'choice',
+        choices:[{l:'1 — Never missed',v:'Never missed'},{l:'2 — Missed 1–2',v:'1–2 missed'},{l:'3 — Missed 3+',v:'3+ missed'}]
+      },
+      {
+        id:'existing', key:'Existing loan',
+        prompt:'Press 1 — Yes, I have active loans\nPress 2 — No existing loans',
+        sub:'Include MFI, bank, or NBFC loans',
+        type:'choice',
+        choices:[{l:'1 — Yes, active loans',v:'Yes'},{l:'2 — No loans',v:'No'}]
+      },
+      {id:'amount',key:'Requested loan amount',prompt:'Enter the loan amount you need in ₹, then press #',sub:'Enter full rupee amount. Range: ₹5,000 – ₹20,00,000',type:'number',min:5000,max:2000000,unit:'₹',ph:'e.g. 75000'},
+      {
+        id:'insurance', key:'Cattle insurance',
+        prompt:'Press 1 — Yes, include cattle insurance with this loan\nPress 2 — No, skip insurance',
+        sub:'Saswat Finance offers comprehensive cattle insurance',
+        type:'choice',
+        choices:[{l:'1 — Yes, include insurance',v:'Yes'},{l:'2 — No, skip',v:'No'}]
+      },
+      {
+        id:'confirm', key:'Submission',
+        prompt:'Press 1 — Confirm and submit to Saswat Finance\nPress 2 — Cancel this call',
+        sub:'A Saswat Finance field officer will contact you within 2 working days',
+        type:'choice',
+        choices:[{l:'1 — Confirm & submit',v:'Confirmed'},{l:'2 — Cancel',v:'Cancelled'}]
+      }
+    ]
+  },
+
+  hi: {
+    ivrLabel: 'IVR संदेश',
+    callLive: '● सक्रिय',
+    hdrTag: 'डेयरी लोन IVR · 1800-103-SASWAT',
+    welcome: 'नमस्ते!\n\nसस्वत फाइनेंस में आपका स्वागत है — ग्रामीण भारत के डेयरी किसानों को सशक्त बनाना। यह कॉल डेयरी लोन के लिए आपकी पात्रता का आकलन करेगी।',
+    welcomeSub: 'कृपया अपने मोबाइल के कीपैड से जवाब दें।',
+    pressHash: '# दबाएं',
+    scoreBtn: 'स्कोर की जानकारी',
+    newCallBtn: 'नई कॉल',
+    scoreLbl: 'क्रेडिट स्कोर',
+    refLbl: 'सस्वत फाइनेंस रेफरेंस ID',
+    errRange: 'कृपया इस सीमा में दर्ज करें:',
+    errAnd: 'से',
+    statusApproved: 'मूल्यांकन के लिए स्वीकृत',
+    statusReview: 'मैनुअल समीक्षा आवश्यक',
+    statusRisk: 'अतिरिक्त सत्यापन आवश्यक',
+    titleElig: 'प्रारंभिक मूल्यांकन: पात्र',
+    titleReview: 'फील्ड समीक्षा आवश्यक',
+    titleRisk: 'उच्च जोखिम — आगे सत्यापन आवश्यक',
+    titleInelig: 'डेयरी लोन के लिए अपात्र',
+    titleCancel: 'कॉल रद्द',
+    msgComplete: 'धन्यवाद। आपका आवेदन सफलतापूर्वक सस्वत फाइनेंस को भेज दिया गया है।',
+    msgCompleteSub: 'सस्वत फाइनेंस का एक फील्ड अधिकारी 2 कार्यदिवसों में आपसे संपर्क करेगा।',
+    msgInelig: 'हम आगे नहीं बढ़ सकते। सस्वत फाइनेंस डेयरी लोन के लिए पशु स्वामित्व आवश्यक है।',
+    msgIneligSub: 'पशु खरीदने के बाद कृपया दोबारा कॉल करें। सस्वत फाइनेंस को कॉल करने के लिए धन्यवाद।',
+    msgCancel: 'आपकी कॉल रद्द कर दी गई है। सस्वत फाइनेंस से संपर्क करने के लिए धन्यवाद।',
+    msgCancelSub: 'कभी भी 1800-103-SASWAT पर दोबारा कॉल करें।',
+    lblEligibility: 'पात्रता',
+    lblMonthly: 'अनुमानित मासिक आय',
+    lblMaxLoan: 'अनुशंसित अधिकतम लोन',
+    lblInsurance: 'पशु बीमा',
+    lblInsuranceVal: 'अनुरोधित',
+    lblState: 'राज्य',
+    ntcSkip: 'लागू नहीं (नया ऋणकर्ता)',
+    scoreInfo: 'सस्वत फाइनेंस IVR — क्रेडिट स्कोर कारक\n\nआधार स्कोर: 35\nपशु संख्या: +15 तक\nदैनिक दूध आय: +20 तक\nनए ऋणकर्ता बोनस: +8\nभुगतान इतिहास: +18 तक\nकोई मौजूदा ऋण नहीं: +7\nऋण सेवा कवरेज: +10 तक\n\nअधिकतम: 100\nपात्र ≥ 65  |  समीक्षा: 45–64  |  उच्च जोखिम < 45',
+    steps: [
+      {
+        id:'lang', key:'भाषा',
+        prompt:'1 दबाएं — English (अंग्रेज़ी)\n2 दबाएं — हिंदी\n3 दबाएं — मराठी\n4 दबाएं — ಕನ್ನಡ (कन्नड़)',
+        sub:'अपनी पसंदीदा भाषा चुनें',
+        type:'choice',
+        choices:[{l:'1 — English',v:'English'},{l:'2 — हिंदी',v:'Hindi'},{l:'3 — मराठी',v:'Marathi'},{l:'4 — ಕನ್ನಡ',v:'Kannada'}]
+      },
+      {
+        id:'state', key:'राज्य',
+        prompt:'1 दबाएं — उत्तर प्रदेश\n2 दबाएं — राजस्थान\n3 दबाएं — महाराष्ट्र\n4 दबाएं — कर्नाटक',
+        sub:'वह राज्य चुनें जहां आप काम करते हैं',
+        type:'choice',
+        choices:[{l:'1 — उत्तर प्रदेश',v:'Uttar Pradesh'},{l:'2 — राजस्थान',v:'Rajasthan'},{l:'3 — महाराष्ट्र',v:'Maharashtra'},{l:'4 — कर्नाटक',v:'Karnataka'}]
+      },
+      {
+        id:'borrower', key:'ऋणकर्ता प्रकार',
+        prompt:'1 दबाएं — यदि आप डेयरी किसान हैं\n2 दबाएं — यदि आप सूक्ष्म/लघु उद्यमी हैं\n3 दबाएं — यदि आप दोनों हैं',
+        sub:'सस्वत फाइनेंस डेयरी किसानों और ग्रामीण उद्यमियों दोनों की सेवा करता है',
+        type:'choice',
+        choices:[{l:'1 — डेयरी किसान',v:'Dairy farmer'},{l:'2 — सूक्ष्म उद्यमी',v:'Micro entrepreneur'},{l:'3 — दोनों',v:'Farmer + entrepreneur'}]
+      },
+      {
+        id:'cattle', key:'पशु स्वामित्व',
+        prompt:'1 दबाएं — हाँ, मेरे पास पशु हैं\n2 दबाएं — नहीं, मेरे पास पशु नहीं हैं',
+        sub:'सस्वत फाइनेंस डेयरी लोन के लिए पशु स्वामित्व आवश्यक है',
+        type:'choice',
+        choices:[{l:'1 — हाँ',v:'Yes'},{l:'2 — नहीं',v:'No'}]
+      },
+      {id:'cattle_n',key:'पशुओं की संख्या',prompt:'आपके पास कितने पशु हैं, संख्या डालें और # दबाएं',sub:'सभी गाय और भैंस गिनें',type:'number',min:1,max:500,unit:'पशु',ph:'जैसे: 5'},
+      {
+        id:'loan_type', key:'लोन का उद्देश्य',
+        prompt:'1 दबाएं — पशु खरीद लोन\n2 दबाएं — चारा और पशु आहार लोन\n3 दबाएं — उपकरण / ट्रैक्टर लोन\n4 दबाएं — कार्यशील पूंजी (व्यवसाय)',
+        sub:'अपनी ज़रूरत का लोन उत्पाद चुनें',
+        type:'choice',
+        choices:[{l:'1 — पशु खरीद',v:'Cattle purchase'},{l:'2 — चारा लोन',v:'Feed & fodder'},{l:'3 — उपकरण/ट्रैक्टर',v:'Equipment loan'},{l:'4 — कार्यशील पूंजी',v:'Working capital'}]
+      },
+      {id:'milk',key:'दैनिक दूध उत्पादन',prompt:'आपका औसत दैनिक दूध उत्पादन लीटर में डालें और # दबाएं',sub:'पिछले 30 दिनों का औसत',type:'number',min:0,max:5000,unit:'लीटर/दिन',ph:'जैसे: 40'},
+      {id:'rate',key:'दूध बिक्री दर',prompt:'आप प्रति लीटर दूध कितने ₹ में बेचते हैं, डालें और # दबाएं',sub:'सहकारी, MCC या निजी खरीदार से मिलने वाली कीमत',type:'number',min:20,max:120,unit:'₹ प्रति लीटर',ph:'जैसे: 35'},
+      {
+        id:'ntc', key:'ऋण इतिहास',
+        prompt:'1 दबाएं — मेरा पहले से औपचारिक लोन इतिहास है\n2 दबाएं — मैं पहली बार औपचारिक ऋण ले रहा/रही हूँ',
+        sub:'पहली बार ऋण लेने वाले (NTC) ग्राहकों का सस्वत फाइनेंस में स्वागत है',
+        type:'choice',
+        choices:[{l:'1 — लोन इतिहास है',v:'Has history'},{l:'2 — पहली बार (NTC)',v:'NTC'}]
+      },
+      {
+        id:'repay', key:'भुगतान इतिहास',
+        prompt:'1 दबाएं — कभी भुगतान नहीं चूका\n2 दबाएं — 1–2 बार भुगतान चूका\n3 दबाएं — 3 या अधिक बार चूका',
+        sub:'यह सस्वत फाइनेंस को आपकी साख आंकने में मदद करता है',
+        type:'choice',
+        choices:[{l:'1 — कभी नहीं चूका',v:'Never missed'},{l:'2 — 1–2 बार चूका',v:'1–2 missed'},{l:'3 — 3+ बार चूका',v:'3+ missed'}]
+      },
+      {
+        id:'existing', key:'मौजूदा लोन',
+        prompt:'1 दबाएं — हाँ, मेरा सक्रिय लोन है\n2 दबाएं — नहीं, कोई लोन नहीं',
+        sub:'MFI, बैंक या NBFC सभी लोन शामिल करें',
+        type:'choice',
+        choices:[{l:'1 — हाँ, सक्रिय लोन है',v:'Yes'},{l:'2 — कोई लोन नहीं',v:'No'}]
+      },
+      {id:'amount',key:'अनुरोधित लोन राशि',prompt:'आपको कितना लोन चाहिए, ₹ में डालें और # दबाएं',sub:'पूरी राशि रुपयों में डालें। सीमा: ₹5,000 – ₹20,00,000',type:'number',min:5000,max:2000000,unit:'₹',ph:'जैसे: 75000'},
+      {
+        id:'insurance', key:'पशु बीमा',
+        prompt:'1 दबाएं — हाँ, इस लोन के साथ पशु बीमा चाहिए\n2 दबाएं — नहीं, बीमा नहीं चाहिए',
+        sub:'सस्वत फाइनेंस व्यापक पशु बीमा प्रदान करता है',
+        type:'choice',
+        choices:[{l:'1 — हाँ, बीमा चाहिए',v:'Yes'},{l:'2 — नहीं',v:'No'}]
+      },
+      {
+        id:'confirm', key:'सबमिशन',
+        prompt:'1 दबाएं — पुष्टि करें और सस्वत फाइनेंस को सबमिट करें\n2 दबाएं — कॉल रद्द करें',
+        sub:'सस्वत फाइनेंस का फील्ड अधिकारी 2 कार्यदिवसों में आपसे संपर्क करेगा',
+        type:'choice',
+        choices:[{l:'1 — पुष्टि करें और सबमिट करें',v:'Confirmed'},{l:'2 — रद्द करें',v:'Cancelled'}]
+      }
+    ]
+  },
+
+  mr: {
+    ivrLabel: 'IVR संदेश',
+    callLive: '● सक्रिय',
+    hdrTag: 'डेअरी कर्ज IVR · 1800-103-SASWAT',
+    welcome: 'नमस्कार!\n\nसस्वत फायनान्समध्ये आपले स्वागत आहे — ग्रामीण भारतातील दुग्धव्यवसाय शेतकऱ्यांना सक्षम बनवणे. हा कॉल डेअरी कर्जासाठी आपली पात्रता तपासेल.',
+    welcomeSub: 'कृपया आपल्या मोबाईलच्या कीपॅडद्वारे उत्तर द्या.',
+    pressHash: '# दाबा',
+    scoreBtn: 'स्कोर माहिती',
+    newCallBtn: 'नवीन कॉल',
+    scoreLbl: 'क्रेडिट स्कोर',
+    refLbl: 'सस्वत फायनान्स संदर्भ ID',
+    errRange: 'कृपया या मर्यादेत प्रविष्ट करा:',
+    errAnd: 'ते',
+    statusApproved: 'मूल्यांकनासाठी मंजूर',
+    statusReview: 'मॅन्युअल पुनरावलोकन आवश्यक',
+    statusRisk: 'अतिरिक्त सत्यापन आवश्यक',
+    titleElig: 'प्राथमिक मूल्यांकन: पात्र',
+    titleReview: 'फील्ड पुनरावलोकन आवश्यक',
+    titleRisk: 'उच्च जोखीम — पुढील सत्यापन आवश्यक',
+    titleInelig: 'डेअरी कर्जासाठी अपात्र',
+    titleCancel: 'कॉल रद्द',
+    msgComplete: 'धन्यवाद. आपला अर्ज सस्वत फायनान्सला यशस्वीरित्या सादर करण्यात आला आहे.',
+    msgCompleteSub: 'सस्वत फायनान्सचा फील्ड अधिकारी 2 कामाच्या दिवसांत आपल्याशी संपर्क साधेल.',
+    msgInelig: 'आम्ही पुढे जाऊ शकत नाही. सस्वत फायनान्स डेअरी कर्जासाठी जनावरांची मालकी आवश्यक आहे.',
+    msgIneligSub: 'जनावरे विकत घेतल्यानंतर कृपया पुन्हा कॉल करा. सस्वत फायनान्सला कॉल केल्याबद्दल धन्यवाद.',
+    msgCancel: 'आपला कॉल रद्द करण्यात आला आहे. सस्वत फायनान्सशी संपर्क केल्याबद्दल धन्यवाद.',
+    msgCancelSub: 'कधीही 1800-103-SASWAT वर पुन्हा कॉल करा.',
+    lblEligibility: 'पात्रता',
+    lblMonthly: 'अंदाजे मासिक उत्पन्न',
+    lblMaxLoan: 'शिफारस केलेले कमाल कर्ज',
+    lblInsurance: 'जनावर विमा',
+    lblInsuranceVal: 'विनंती केली',
+    lblState: 'राज्य',
+    ntcSkip: 'लागू नाही (नवीन कर्जदार)',
+    scoreInfo: 'सस्वत फायनान्स IVR — क्रेडिट स्कोर घटक\n\nआधार स्कोर: 35\nजनावरांची संख्या: +15 पर्यंत\nदैनिक दूध उत्पन्न: +20 पर्यंत\nनवीन कर्जदार बोनस: +8\nपरतफेड इतिहास: +18 पर्यंत\nकोणतेही विद्यमान कर्ज नाही: +7\nकर्ज सेवा कव्हरेज: +10 पर्यंत\n\nजास्तीत जास्त: 100\nपात्र ≥ 65  |  पुनरावलोकन: 45–64  |  उच्च जोखीम < 45',
+    steps: [
+      {
+        id:'lang', key:'भाषा',
+        prompt:'1 दाबा — English (इंग्रजी)\n2 दाबा — हिंदी\n3 दाबा — मराठी\n4 दाबा — ಕನ್ನಡ (कन्नड)',
+        sub:'आपली पसंतीची भाषा निवडा',
+        type:'choice',
+        choices:[{l:'1 — English',v:'English'},{l:'2 — हिंदी',v:'Hindi'},{l:'3 — मराठी',v:'Marathi'},{l:'4 — ಕನ್ನಡ',v:'Kannada'}]
+      },
+      {
+        id:'state', key:'राज्य',
+        prompt:'1 दाबा — उत्तर प्रदेश\n2 दाबा — राजस्थान\n3 दाबा — महाराष्ट्र\n4 दाबा — कर्नाटक',
+        sub:'आपण ज्या राज्यात काम करता ते निवडा',
+        type:'choice',
+        choices:[{l:'1 — उत्तर प्रदेश',v:'Uttar Pradesh'},{l:'2 — राजस्थान',v:'Rajasthan'},{l:'3 — महाराष्ट्र',v:'Maharashtra'},{l:'4 — कर्नाटक',v:'Karnataka'}]
+      },
+      {
+        id:'borrower', key:'कर्जदाराचा प्रकार',
+        prompt:'1 दाबा — जर आपण दुग्धव्यवसाय शेतकरी आहात\n2 दाबा — जर आपण सूक्ष्म/लघु उद्योजक आहात\n3 दाबा — जर आपण दोन्ही आहात',
+        sub:'सस्वत फायनान्स दुग्धव्यवसाय शेतकरी आणि ग्रामीण उद्योजक दोघांनाही सेवा देते',
+        type:'choice',
+        choices:[{l:'1 — दुग्धव्यवसाय शेतकरी',v:'Dairy farmer'},{l:'2 — सूक्ष्म उद्योजक',v:'Micro entrepreneur'},{l:'3 — दोन्ही',v:'Farmer + entrepreneur'}]
+      },
+      {
+        id:'cattle', key:'जनावर मालकी',
+        prompt:'1 दाबा — होय, माझ्याकडे जनावरे आहेत\n2 दाबा — नाही, माझ्याकडे जनावरे नाहीत',
+        sub:'सस्वत फायनान्स डेअरी कर्जासाठी जनावरांची मालकी आवश्यक आहे',
+        type:'choice',
+        choices:[{l:'1 — होय',v:'Yes'},{l:'2 — नाही',v:'No'}]
+      },
+      {id:'cattle_n',key:'जनावरांची संख्या',prompt:'आपल्याकडे किती जनावरे आहेत, संख्या टाका आणि # दाबा',sub:'सर्व गाय आणि म्हशी मोजा',type:'number',min:1,max:500,unit:'जनावरे',ph:'उदा: 5'},
+      {
+        id:'loan_type', key:'कर्जाचा उद्देश',
+        prompt:'1 दाबा — जनावर खरेदी कर्ज\n2 दाबा — चारा आणि पशु खाद्य कर्ज\n3 दाबा — उपकरणे / ट्रॅक्टर कर्ज\n4 दाबा — कार्यशील भांडवल (व्यवसाय)',
+        sub:'आपल्याला आवश्यक असलेले कर्ज उत्पादन निवडा',
+        type:'choice',
+        choices:[{l:'1 — जनावर खरेदी',v:'Cattle purchase'},{l:'2 — चारा कर्ज',v:'Feed & fodder'},{l:'3 — उपकरणे/ट्रॅक्टर',v:'Equipment loan'},{l:'4 — कार्यशील भांडवल',v:'Working capital'}]
+      },
+      {id:'milk',key:'दैनिक दूध उत्पादन',prompt:'आपले सरासरी दैनिक दूध उत्पादन लिटरमध्ये टाका आणि # दाबा',sub:'मागील 30 दिवसांची सरासरी',type:'number',min:0,max:5000,unit:'लिटर/दिवस',ph:'उदा: 40'},
+      {id:'rate',key:'दूध विक्री दर',prompt:'आपण प्रति लिटर दूध किती ₹ मध्ये विकता, टाका आणि # दाबा',sub:'सहकारी, MCC किंवा खाजगी खरेदीदाराकडून मिळणारी किंमत',type:'number',min:20,max:120,unit:'₹ प्रति लिटर',ph:'उदा: 35'},
+      {
+        id:'ntc', key:'कर्ज इतिहास',
+        prompt:'1 दाबा — माझा आधीचा औपचारिक कर्ज इतिहास आहे\n2 दाबा — मी प्रथमच औपचारिक कर्ज घेत आहे',
+        sub:'प्रथमच कर्ज घेणाऱ्या (NTC) ग्राहकांचे सस्वत फायनान्समध्ये स्वागत आहे',
+        type:'choice',
+        choices:[{l:'1 — कर्ज इतिहास आहे',v:'Has history'},{l:'2 — प्रथमच (NTC)',v:'NTC'}]
+      },
+      {
+        id:'repay', key:'परतफेड इतिहास',
+        prompt:'1 दाबा — कधीही हप्ता चुकला नाही\n2 दाबा — 1–2 वेळा हप्ता चुकला\n3 दाबा — 3 किंवा अधिक वेळा चुकला',
+        sub:'यामुळे सस्वत फायनान्सला आपली विश्वासार्हता तपासण्यास मदत होते',
+        type:'choice',
+        choices:[{l:'1 — कधीही चुकला नाही',v:'Never missed'},{l:'2 — 1–2 वेळा चुकला',v:'1–2 missed'},{l:'3 — 3+ वेळा चुकला',v:'3+ missed'}]
+      },
+      {
+        id:'existing', key:'विद्यमान कर्ज',
+        prompt:'1 दाबा — होय, माझे सक्रिय कर्ज आहे\n2 दाबा — नाही, कोणतेही कर्ज नाही',
+        sub:'MFI, बँक किंवा NBFC सर्व कर्जे समाविष्ट करा',
+        type:'choice',
+        choices:[{l:'1 — होय, सक्रिय कर्ज आहे',v:'Yes'},{l:'2 — कोणतेही कर्ज नाही',v:'No'}]
+      },
+      {id:'amount',key:'विनंती केलेली कर्ज रक्कम',prompt:'आपल्याला किती कर्ज हवे आहे, ₹ मध्ये टाका आणि # दाबा',sub:'संपूर्ण रक्कम रुपयांमध्ये टाका. मर्यादा: ₹5,000 – ₹20,00,000',type:'number',min:5000,max:2000000,unit:'₹',ph:'उदा: 75000'},
+      {
+        id:'insurance', key:'जनावर विमा',
+        prompt:'1 दाबा — होय, या कर्जासह जनावर विमा हवा आहे\n2 दाबा — नाही, विमा नको',
+        sub:'सस्वत फायनान्स सर्वसमावेशक जनावर विमा प्रदान करते',
+        type:'choice',
+        choices:[{l:'1 — होय, विमा हवा',v:'Yes'},{l:'2 — नाही',v:'No'}]
+      },
+      {
+        id:'confirm', key:'सबमिशन',
+        prompt:'1 दाबा — पुष्टी करा आणि सस्वत फायनान्सला सबमिट करा\n2 दाबा — कॉल रद्द करा',
+        sub:'सस्वत फायनान्सचा फील्ड अधिकारी 2 कामाच्या दिवसांत संपर्क साधेल',
+        type:'choice',
+        choices:[{l:'1 — पुष्टी करा आणि सबमिट करा',v:'Confirmed'},{l:'2 — रद्द करा',v:'Cancelled'}]
+      }
+    ]
+  },
+
+  kn: {
+    ivrLabel: 'IVR ಸಂದೇಶ',
+    callLive: '● ಸಕ್ರಿಯ',
+    hdrTag: 'ಡೈರಿ ಸಾಲ IVR · 1800-103-SASWAT',
+    welcome: 'ನಮಸ್ಕಾರ!\n\nಸಸ್ವತ್ ಫೈನಾನ್ಸ್‌ಗೆ ಸ್ವಾಗತ — ಗ್ರಾಮೀಣ ಭಾರತದ ಹೈನುಗಾರ ರೈತರನ್ನು ಸಶಕ್ತಗೊಳಿಸುವುದು. ಈ ಕರೆ ಡೈರಿ ಸಾಲಕ್ಕಾಗಿ ನಿಮ್ಮ ಅರ್ಹತೆಯನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡುತ್ತದೆ.',
+    welcomeSub: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಮೊಬೈಲ್ ಕೀಪ್ಯಾಡ್ ಬಳಸಿ ಉತ್ತರಿಸಿ.',
+    pressHash: '# ಒತ್ತಿರಿ',
+    scoreBtn: 'ಸ್ಕೋರ್ ಮಾಹಿತಿ',
+    newCallBtn: 'ಹೊಸ ಕರೆ',
+    scoreLbl: 'ಕ್ರೆಡಿಟ್ ಸ್ಕೋರ್',
+    refLbl: 'ಸಸ್ವತ್ ಫೈನಾನ್ಸ್ ರೆಫ. ID',
+    errRange: 'ದಯವಿಟ್ಟು ಈ ವ್ಯಾಪ್ತಿಯಲ್ಲಿ ನಮೂದಿಸಿ:',
+    errAnd: 'ರಿಂದ',
+    statusApproved: 'ಮೌಲ್ಯಮಾಪನಕ್ಕೆ ಅನುಮೋದಿಸಲಾಗಿದೆ',
+    statusReview: 'ಕೈಯಾರೆ ಪರಿಶೀಲನೆ ಅಗತ್ಯ',
+    statusRisk: 'ಹೆಚ್ಚಿನ ಪರಿಶೀಲನೆ ಅಗತ್ಯ',
+    titleElig: 'ಪ್ರಾಥಮಿಕ ಮೌಲ್ಯಮಾಪನ: ಅರ್ಹ',
+    titleReview: 'ಕ್ಷೇತ್ರ ಪರಿಶೀಲನೆ ಅಗತ್ಯ',
+    titleRisk: 'ಅಧಿಕ ಅಪಾಯ — ಹೆಚ್ಚಿನ ಪರಿಶೀಲನೆ ಬೇಕು',
+    titleInelig: 'ಡೈರಿ ಸಾಲಕ್ಕೆ ಅರ್ಹರಲ್ಲ',
+    titleCancel: 'ಕರೆ ರದ್ದಾಗಿದೆ',
+    msgComplete: 'ಧನ್ಯವಾದಗಳು. ನಿಮ್ಮ ಅರ್ಜಿಯನ್ನು ಸಸ್ವತ್ ಫೈನಾನ್ಸ್‌ಗೆ ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ.',
+    msgCompleteSub: 'ಸಸ್ವತ್ ಫೈನಾನ್ಸ್‌ನ ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ 2 ಕೆಲಸದ ದಿನಗಳಲ್ಲಿ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತಾರೆ.',
+    msgInelig: 'ನಾವು ಮುಂದುವರಿಯಲು ಸಾಧ್ಯವಿಲ್ಲ. ಸಸ್ವತ್ ಫೈನಾನ್ಸ್ ಡೈರಿ ಸಾಲಕ್ಕೆ ಜಾನುವಾರು ಮಾಲೀಕತ್ವ ಅಗತ್ಯ.',
+    msgIneligSub: 'ಜಾನುವಾರು ಖರೀದಿಸಿದ ನಂತರ ದಯವಿಟ್ಟು ಮತ್ತೆ ಕರೆ ಮಾಡಿ. ಧನ್ಯವಾದಗಳು.',
+    msgCancel: 'ನಿಮ್ಮ ಕರೆ ರದ್ದುಪಡಿಸಲಾಗಿದೆ. ಸಸ್ವತ್ ಫೈನಾನ್ಸ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ.',
+    msgCancelSub: 'ಯಾವಾಗ ಬೇಕಾದರೂ 1800-103-SASWAT ಗೆ ಮತ್ತೆ ಕರೆ ಮಾಡಿ.',
+    lblEligibility: 'ಅರ್ಹತೆ',
+    lblMonthly: 'ಅಂದಾಜು ಮಾಸಿಕ ಆದಾಯ',
+    lblMaxLoan: 'ಶಿಫಾರಸು ಮಾಡಿದ ಗರಿಷ್ಠ ಸಾಲ',
+    lblInsurance: 'ಜಾನುವಾರು ವಿಮೆ',
+    lblInsuranceVal: 'ವಿನಂತಿ ಮಾಡಲಾಗಿದೆ',
+    lblState: 'ರಾಜ್ಯ',
+    ntcSkip: 'ಅನ್ವಯಿಸುವುದಿಲ್ಲ (ಹೊಸ ಸಾಲಗಾರ)',
+    scoreInfo: 'ಸಸ್ವತ್ ಫೈನಾನ್ಸ್ IVR — ಕ್ರೆಡಿಟ್ ಸ್ಕೋರ್ ಅಂಶಗಳು\n\nಆಧಾರ ಸ್ಕೋರ್: 35\nಜಾನುವಾರು ಸಂಖ್ಯೆ: +15 ವರೆಗೆ\nದೈನಿಕ ಹಾಲಿನ ಆದಾಯ: +20 ವರೆಗೆ\nಹೊಸ ಸಾಲಗಾರ ಬೋನಸ್: +8\nಮರುಪಾವತಿ ಇತಿಹಾಸ: +18 ವರೆಗೆ\nಯಾವುದೇ ಅಸ್ತಿತ್ವದ ಸಾಲವಿಲ್ಲ: +7\nಸಾಲ ಸೇವಾ ಕವರೇಜ್: +10 ವರೆಗೆ\n\nಗರಿಷ್ಠ: 100\nಅರ್ಹ ≥ 65  |  ಪರಿಶೀಲನೆ: 45–64  |  ಹೆಚ್ಚಿನ ಅಪಾಯ < 45',
+    steps: [
+      {
+        id:'lang', key:'ಭಾಷೆ',
+        prompt:'1 ಒತ್ತಿರಿ — English (ಇಂಗ್ಲಿಷ್)\n2 ಒತ್ತಿರಿ — हिंदी (ಹಿಂದಿ)\n3 ಒತ್ತಿರಿ — मराठी (ಮರಾಠಿ)\n4 ಒತ್ತಿರಿ — ಕನ್ನಡ',
+        sub:'ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡಿ',
+        type:'choice',
+        choices:[{l:'1 — English',v:'English'},{l:'2 — हिंदी',v:'Hindi'},{l:'3 — मराठी',v:'Marathi'},{l:'4 — ಕನ್ನಡ',v:'Kannada'}]
+      },
+      {
+        id:'state', key:'ರಾಜ್ಯ',
+        prompt:'1 ಒತ್ತಿರಿ — ಉತ್ತರ ಪ್ರದೇಶ\n2 ಒತ್ತಿರಿ — ರಾಜಸ್ಥಾನ\n3 ಒತ್ತಿರಿ — ಮಹಾರಾಷ್ಟ್ರ\n4 ಒತ್ತಿರಿ — ಕರ್ನಾಟಕ',
+        sub:'ನೀವು ಕಾರ್ಯನಿರ್ವಹಿಸುವ ರಾಜ್ಯ ಆಯ್ಕೆ ಮಾಡಿ',
+        type:'choice',
+        choices:[{l:'1 — ಉತ್ತರ ಪ್ರದೇಶ',v:'Uttar Pradesh'},{l:'2 — ರಾಜಸ್ಥಾನ',v:'Rajasthan'},{l:'3 — ಮಹಾರಾಷ್ಟ್ರ',v:'Maharashtra'},{l:'4 — ಕರ್ನಾಟಕ',v:'Karnataka'}]
+      },
+      {
+        id:'borrower', key:'ಸಾಲಗಾರ ಪ್ರಕಾರ',
+        prompt:'1 ಒತ್ತಿರಿ — ನೀವು ಹೈನುಗಾರ ರೈತರಾಗಿದ್ದರೆ\n2 ಒತ್ತಿರಿ — ನೀವು ಸೂಕ್ಷ್ಮ/ಲಘು ಉದ್ಯಮಿಯಾಗಿದ್ದರೆ\n3 ಒತ್ತಿರಿ — ಎರಡೂ ಆಗಿದ್ದರೆ',
+        sub:'ಸಸ್ವತ್ ಫೈನಾನ್ಸ್ ಹೈನುಗಾರ ರೈತರು ಮತ್ತು ಗ್ರಾಮೀಣ ಉದ್ಯಮಿಗಳಿಬ್ಬರಿಗೂ ಸೇವೆ ನೀಡುತ್ತದೆ',
+        type:'choice',
+        choices:[{l:'1 — ಹೈನುಗಾರ ರೈತ',v:'Dairy farmer'},{l:'2 — ಸೂಕ್ಷ್ಮ ಉದ್ಯಮಿ',v:'Micro entrepreneur'},{l:'3 — ಎರಡೂ',v:'Farmer + entrepreneur'}]
+      },
+      {
+        id:'cattle', key:'ಜಾನುವಾರು ಮಾಲೀಕತ್ವ',
+        prompt:'1 ಒತ್ತಿರಿ — ಹೌದು, ನನ್ನ ಬಳಿ ಜಾನುವಾರು ಇವೆ\n2 ಒತ್ತಿರಿ — ಇಲ್ಲ, ನನ್ನ ಬಳಿ ಜಾನುವಾರು ಇಲ್ಲ',
+        sub:'ಸಸ್ವತ್ ಫೈನಾನ್ಸ್ ಡೈರಿ ಸಾಲಕ್ಕೆ ಜಾನುವಾರು ಮಾಲೀಕತ್ವ ಅಗತ್ಯ',
+        type:'choice',
+        choices:[{l:'1 — ಹೌದು',v:'Yes'},{l:'2 — ಇಲ್ಲ',v:'No'}]
+      },
+      {id:'cattle_n',key:'ಜಾನುವಾರು ಸಂಖ್ಯೆ',prompt:'ನಿಮ್ಮ ಬಳಿ ಎಷ್ಟು ಜಾನುವಾರು ಇವೆ, ಸಂಖ್ಯೆ ನಮೂದಿಸಿ ಮತ್ತು # ಒತ್ತಿರಿ',sub:'ಎಲ್ಲ ಹಸುಗಳು ಮತ್ತು ಎಮ್ಮೆಗಳನ್ನು ಎಣಿಸಿ',type:'number',min:1,max:500,unit:'ಜಾನುವಾರು',ph:'ಉದಾ: 5'},
+      {
+        id:'loan_type', key:'ಸಾಲದ ಉದ್ದೇಶ',
+        prompt:'1 ಒತ್ತಿರಿ — ಜಾನುವಾರು ಖರೀದಿ ಸಾಲ\n2 ಒತ್ತಿರಿ — ಮೇವು ಮತ್ತು ಪಶು ಆಹಾರ ಸಾಲ\n3 ಒತ್ತಿರಿ — ಉಪಕರಣ / ಟ್ರ್ಯಾಕ್ಟರ್ ಸಾಲ\n4 ಒತ್ತಿರಿ — ಚಾಲನಾ ಬಂಡವಾಳ (ವ್ಯವಹಾರ)',
+        sub:'ನಿಮಗೆ ಬೇಕಾದ ಸಾಲ ಉತ್ಪನ್ನ ಆಯ್ಕೆ ಮಾಡಿ',
+        type:'choice',
+        choices:[{l:'1 — ಜಾನುವಾರು ಖರೀದಿ',v:'Cattle purchase'},{l:'2 — ಮೇವು ಸಾಲ',v:'Feed & fodder'},{l:'3 — ಉಪಕರಣ/ಟ್ರ್ಯಾಕ್ಟರ್',v:'Equipment loan'},{l:'4 — ಚಾಲನಾ ಬಂಡವಾಳ',v:'Working capital'}]
+      },
+      {id:'milk',key:'ದೈನಿಕ ಹಾಲಿನ ಉತ್ಪಾದನೆ',prompt:'ನಿಮ್ಮ ಸರಾಸರಿ ದೈನಿಕ ಹಾಲಿನ ಉತ್ಪಾದನೆ ಲೀಟರ್‌ನಲ್ಲಿ ನಮೂದಿಸಿ ಮತ್ತು # ಒತ್ತಿರಿ',sub:'ಕಳೆದ 30 ದಿನಗಳ ಸರಾಸರಿ',type:'number',min:0,max:5000,unit:'ಲೀ/ದಿನ',ph:'ಉದಾ: 40'},
+      {id:'rate',key:'ಹಾಲಿನ ಮಾರಾಟ ದರ',prompt:'ನೀವು ಪ್ರತಿ ಲೀಟರ್ ಹಾಲನ್ನು ಎಷ್ಟು ₹ ಗೆ ಮಾರುತ್ತೀರಿ, ನಮೂದಿಸಿ ಮತ್ತು # ಒತ್ತಿರಿ',sub:'ಸಹಕಾರ ಸಂಘ, MCC ಅಥವಾ ಖಾಸಗಿ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ',type:'number',min:20,max:120,unit:'₹ ಪ್ರತಿ ಲೀ',ph:'ಉದಾ: 35'},
+      {
+        id:'ntc', key:'ಸಾಲ ಇತಿಹಾಸ',
+        prompt:'1 ಒತ್ತಿರಿ — ನನ್ನ ಹಿಂದಿನ ಔಪಚಾರಿಕ ಸಾಲ ಇತಿಹಾಸ ಇದೆ\n2 ಒತ್ತಿರಿ — ನಾನು ಮೊದಲ ಬಾರಿ ಔಪಚಾರಿಕ ಸಾಲ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ',
+        sub:'ಮೊದಲ ಬಾರಿ ಸಾಲ (NTC) ತೆಗೆದುಕೊಳ್ಳುವವರನ್ನು ಸಸ್ವತ್ ಫೈನಾನ್ಸ್ ಸ್ವಾಗತಿಸುತ್ತದೆ',
+        type:'choice',
+        choices:[{l:'1 — ಸಾಲ ಇತಿಹಾಸ ಇದೆ',v:'Has history'},{l:'2 — ಮೊದಲ ಬಾರಿ (NTC)',v:'NTC'}]
+      },
+      {
+        id:'repay', key:'ಮರುಪಾವತಿ ಇತಿಹಾಸ',
+        prompt:'1 ಒತ್ತಿರಿ — ಎಂದೂ ಕಂತು ತಪ್ಪಿಸಿಲ್ಲ\n2 ಒತ್ತಿರಿ — 1–2 ಬಾರಿ ಕಂತು ತಪ್ಪಿದೆ\n3 ಒತ್ತಿರಿ — 3 ಅಥವಾ ಹೆಚ್ಚು ಬಾರಿ ತಪ್ಪಿದೆ',
+        sub:'ಇದು ಸಸ್ವತ್ ಫೈನಾನ್ಸ್‌ಗೆ ನಿಮ್ಮ ವಿಶ್ವಾಸಾರ್ಹತೆ ಅಳೆಯಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ',
+        type:'choice',
+        choices:[{l:'1 — ಎಂದೂ ತಪ್ಪಿಸಿಲ್ಲ',v:'Never missed'},{l:'2 — 1–2 ಬಾರಿ ತಪ್ಪಿದೆ',v:'1–2 missed'},{l:'3 — 3+ ಬಾರಿ ತಪ್ಪಿದೆ',v:'3+ missed'}]
+      },
+      {
+        id:'existing', key:'ಅಸ್ತಿತ್ವದ ಸಾಲ',
+        prompt:'1 ಒತ್ತಿರಿ — ಹೌದು, ನನ್ನ ಸಕ್ರಿಯ ಸಾಲ ಇದೆ\n2 ಒತ್ತಿರಿ — ಇಲ್ಲ, ಯಾವುದೇ ಸಾಲ ಇಲ್ಲ',
+        sub:'MFI, ಬ್ಯಾಂಕ್ ಅಥವಾ NBFC ಎಲ್ಲ ಸಾಲಗಳನ್ನು ಸೇರಿಸಿ',
+        type:'choice',
+        choices:[{l:'1 — ಹೌದು, ಸಕ್ರಿಯ ಸಾಲ ಇದೆ',v:'Yes'},{l:'2 — ಯಾವುದೇ ಸಾಲ ಇಲ್ಲ',v:'No'}]
+      },
+      {id:'amount',key:'ಅಪೇಕ್ಷಿತ ಸಾಲದ ಮೊತ್ತ',prompt:'ನಿಮಗೆ ಎಷ್ಟು ಸಾಲ ಬೇಕು, ₹ ನಲ್ಲಿ ನಮೂದಿಸಿ ಮತ್ತು # ಒತ್ತಿರಿ',sub:'ರೂಪಾಯಿಗಳಲ್ಲಿ ಸಂಪೂರ್ಣ ಮೊತ್ತ ನಮೂದಿಸಿ. ವ್ಯಾಪ್ತಿ: ₹5,000 – ₹20,00,000',type:'number',min:5000,max:2000000,unit:'₹',ph:'ಉದಾ: 75000'},
+      {
+        id:'insurance', key:'ಜಾನುವಾರು ವಿಮೆ',
+        prompt:'1 ಒತ್ತಿರಿ — ಹೌದು, ಈ ಸಾಲದೊಂದಿಗೆ ಜಾನುವಾರು ವಿಮೆ ಬೇಕು\n2 ಒತ್ತಿರಿ — ಇಲ್ಲ, ವಿಮೆ ಬೇಡ',
+        sub:'ಸಸ್ವತ್ ಫೈನಾನ್ಸ್ ಸಮಗ್ರ ಜಾನುವಾರು ವಿಮೆ ನೀಡುತ್ತದೆ',
+        type:'choice',
+        choices:[{l:'1 — ಹೌದು, ವಿಮೆ ಬೇಕು',v:'Yes'},{l:'2 — ಇಲ್ಲ',v:'No'}]
+      },
+      {
+        id:'confirm', key:'ಸಲ್ಲಿಕೆ',
+        prompt:'1 ಒತ್ತಿರಿ — ದೃಢಪಡಿಸಿ ಮತ್ತು ಸಸ್ವತ್ ಫೈನಾನ್ಸ್‌ಗೆ ಸಲ್ಲಿಸಿ\n2 ಒತ್ತಿರಿ — ಕರೆ ರದ್ದು ಮಾಡಿ',
+        sub:'ಸಸ್ವತ್ ಫೈನಾನ್ಸ್ ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ 2 ಕೆಲಸದ ದಿನಗಳಲ್ಲಿ ಸಂಪರ್ಕಿಸುತ್ತಾರೆ',
+        type:'choice',
+        choices:[{l:'1 — ದೃಢಪಡಿಸಿ ಮತ್ತು ಸಲ್ಲಿಸಿ',v:'Confirmed'},{l:'2 — ರದ್ದು ಮಾಡಿ',v:'Cancelled'}]
+      }
+    ]
+  }
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+var lang='en', cur=0, ans={}, sec=0, iv=null;
+
+function L(){ return T[lang]; }
+function STEPS(){ return L().steps; }
+
+// ─── TIMER ───────────────────────────────────────────────────────────────────
+function tick(){
+  sec++;
+  document.getElementById('timer').textContent=pad(Math.floor(sec/60))+':'+pad(sec%60);
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+
+// ─── PROGRESS BAR ────────────────────────────────────────────────────────────
+function buildProg(){
+  var p=document.getElementById('prog'); p.innerHTML='';
+  STEPS().forEach(function(_,i){
+    var d=document.createElement('div');
+    d.className='pdot'+(i<cur?' done':i===cur?' active':'');
+    p.appendChild(d);
+  });
+}
+
+// ─── RENDER STEP ─────────────────────────────────────────────────────────────
+function render(){
+  var s=STEPS()[cur];
+  document.getElementById('prompt').textContent=s.prompt;
+  document.getElementById('subprompt').textContent=s.sub;
+  var z=document.getElementById('inp-zone'); z.innerHTML='';
+
+  if(s.type==='choice'){
+    var g=document.createElement('div'); g.className='btn-grid';
+    s.choices.forEach(function(c){
+      var b=document.createElement('button'); b.className='kbtn'; b.textContent=c.l;
+      b.onclick=(function(step,val,btn,grid){ return function(){ pick(step,val,btn,grid); }; })(s,c.v,b,g);
+      g.appendChild(b);
+    });
+    z.appendChild(g);
+  } else {
+    var r=document.createElement('div'); r.className='num-row';
+    var inp=document.createElement('input');
+    inp.type='number'; inp.min=s.min; inp.max=s.max; inp.placeholder=s.ph||''; inp.id='ni';
+    var u=document.createElement('span'); u.className='num-unit'; u.textContent=s.unit;
+    var em=document.createElement('div'); em.className='err-msg'; em.id='errmsg';
+    var b=document.createElement('button'); b.className='hash-btn'; b.textContent=L().pressHash;
+    b.onclick=(function(step,input,errEl){
+      return function(){
+        var v=parseFloat(input.value);
+        if(isNaN(v)||v<step.min||v>step.max){
+          input.classList.add('error');
+          errEl.textContent=L().errRange+' '+fmtN(step.min)+' '+L().errAnd+' '+fmtN(step.max);
+          return;
+        }
+        input.classList.remove('error'); errEl.textContent='';
+        var display=step.unit==='₹'?'₹'+Math.round(v).toLocaleString('en-IN'):Math.round(v)+' '+step.unit;
+        ans[step.key]=display; ans[step.key+'_raw']=v;
+        addLog(step.key,display); adv();
+      };
+    })(s,inp,em);
+    inp.onkeydown=function(e){ if(e.key==='Enter') b.click(); };
+    inp.oninput=function(){ inp.classList.remove('error'); em.textContent=''; };
+    r.appendChild(inp); r.appendChild(u); r.appendChild(b);
+    z.appendChild(r); z.appendChild(em);
+    setTimeout(function(){ inp.focus(); },60);
+  }
+  buildProg();
+}
+
+function fmtN(n){
+  if(n>=100000) return '₹'+Number(n).toLocaleString('en-IN');
+  return n.toLocaleString('en-IN');
+}
+
+// ─── PICK CHOICE ─────────────────────────────────────────────────────────────
+function pick(step,val,btn,grid){
+  grid.querySelectorAll('.kbtn').forEach(function(b){ b.classList.remove('sel'); });
+  btn.classList.add('sel');
+  ans[step.key]=val; addLog(step.key,val);
+
+  setTimeout(function(){
+    // Language selection — switch language and continue
+    if(step.id==='lang'){
+      if(val==='Hindi') lang='hi';
+      else if(val==='Marathi') lang='mr';
+      else if(val==='Kannada') lang='kn';
+      else lang='en';
+      // update UI strings that are already rendered
+      document.getElementById('hdr-tag').textContent=L().hdrTag;
+      document.getElementById('call-live').textContent=L().callLive;
+      document.getElementById('ivr-label').textContent=L().ivrLabel;
+      document.getElementById('r-score-lbl').textContent=L().scoreLbl;
+      document.getElementById('r-ref-lbl').textContent=L().refLbl;
+      document.getElementById('btn-score').textContent=L().scoreBtn;
+      document.getElementById('btn-newcall').textContent=L().newCallBtn;
+      adv(); return;
+    }
+    if(step.id==='cattle'&&val==='No'){ finish('ineligible'); return; }
+    if(step.id==='ntc'&&val==='NTC'){
+      ans['Repayment history']=L().ntcSkip; ans['Repayment history_raw']=0;
+      addLog('Repayment history',L().ntcSkip); cur++; adv(); return;
+    }
+    if(step.id==='confirm'&&val==='Cancelled'){ finish('cancelled'); return; }
+    adv();
+  },300);
+}
+
+// ─── LOG ─────────────────────────────────────────────────────────────────────
+function addLog(k,v){
+  var a=document.getElementById('log');
+  var r=document.createElement('div'); r.className='lrow';
+  r.innerHTML='<span class="lk">'+k+'</span><span class="lv">'+v+'</span>';
+  a.appendChild(r); a.scrollTop=a.scrollHeight;
+}
+
+// ─── ADVANCE ─────────────────────────────────────────────────────────────────
+function adv(){
+  cur++; if(cur>=STEPS().length){ finish('complete'); return; } render();
+}
+
+// ─── SCORE ───────────────────────────────────────────────────────────────────
+function computeScore(){
+  var s=35;
+  var cattle=ans['Number of cattle_raw']||ans['पशुओं की संख्या_raw']||ans['जनावरांची संख्या_raw']||ans['ಜಾನುವಾರು ಸಂಖ್ಯೆ_raw']||0;
+  var milk=ans['Daily milk production_raw']||ans['दैनिक दूध उत्पादन_raw']||ans['दैनिक दूध उत्पादन_raw']||ans['ದೈನಿಕ ಹಾಲಿನ ಉತ್ಪಾದನೆ_raw']||0;
+  var rate=ans['Milk selling rate_raw']||ans['दूध बिक्री दर_raw']||ans['दूध विक्री दर_raw']||ans['ಹಾಲಿನ ಮಾರಾಟ ದರ_raw']||0;
+  var rep=ans['Repayment history']||ans['भुगतान इतिहास']||ans['परतफेड इतिहास']||ans['ಮರುಪಾವತಿ ಇತಿಹಾಸ']||'';
+  var ntc=ans['Credit history']==='NTC'||ans['ऋण इतिहास']==='NTC'||ans['कर्ज इतिहास']==='NTC'||ans['ಸಾಲ ಇತಿಹಾಸ']==='NTC';
+  var existing=ans['Existing loan']||ans['मौजूदा लोन']||ans['विद्यमान कर्ज']||ans['ಅಸ್ತಿತ್ವದ ಸಾಲ']||'No';
+  var req=ans['Requested loan amount_raw']||ans['अनुरोधित लोन राशि_raw']||ans['विनंती केलेली कर्ज रक्कम_raw']||ans['ಅಪೇಕ್ಷಿತ ಸಾಲದ ಮೊತ್ತ_raw']||0;
+
+  if(cattle>=10)s+=15; else if(cattle>=5)s+=10; else if(cattle>=2)s+=5;
+  var daily=milk*rate;
+  if(daily>=1500)s+=20; else if(daily>=700)s+=14; else if(daily>=300)s+=7;
+  if(ntc)s+=8; else if(rep.indexOf('Never missed')>=0||rep.indexOf('कभी नहीं')>=0||rep.indexOf('कधीही')>=0||rep.indexOf('ಎಂದೂ')>=0)s+=18;
+  else if(rep.indexOf('1')>=0&&rep.indexOf('2')>=0)s+=7;
+  if(existing==='No'||existing==='नहीं'||existing.indexOf('नाही')>=0||existing.indexOf('ಇಲ್ಲ')>=0)s+=7;
+  var monthly=daily*30; var emi=req*0.04;
+  if(monthly>0&&emi>0){ var d=monthly/emi; if(d>2.5)s+=10; else if(d>1.5)s+=5; }
+  return Math.min(100,Math.round(s));
+}
+
+// ─── FINISH ──────────────────────────────────────────────────────────────────
+function finish(type){
+  clearInterval(iv);
+  document.getElementById('inp-zone').style.display='none';
+  var t=L();
+  if(type==='complete'){
+    document.getElementById('prompt').textContent=t.msgComplete;
+    document.getElementById('subprompt').textContent=t.msgCompleteSub;
+  } else if(type==='ineligible'){
+    document.getElementById('prompt').textContent=t.msgInelig;
+    document.getElementById('subprompt').textContent=t.msgIneligSub;
+  } else {
+    document.getElementById('prompt').textContent=t.msgCancel;
+    document.getElementById('subprompt').textContent=t.msgCancelSub;
+  }
+
+  var rp=document.getElementById('result'); rp.style.display='flex';
+
+  if(type==='complete'){
+    var sc=computeScore();
+    var elig=sc>=65, marg=sc>=45&&sc<65;
+    document.getElementById('r-title').textContent=elig?t.titleElig:marg?t.titleReview:t.titleRisk;
+    document.getElementById('r-score').textContent=sc+' / 100';
+    var bar=document.getElementById('sbar');
+    bar.style.background=elig?'#1a3a6b':marg?'#EF9F27':'#E24B4A';
+    setTimeout(function(){ bar.style.width=sc+'%'; },120);
+
+    var milk=0,rate=0,req=0;
+    for(var k in ans){
+      if(k.indexOf('milk production_raw')>=0||k.indexOf('दूध उत्पादन_raw')>=0||k.indexOf('ಹಾಲಿನ ಉತ್ಪಾದನೆ_raw')>=0) milk=ans[k];
+      if(k.indexOf('selling rate_raw')>=0||k.indexOf('बिक्री दर_raw')>=0||k.indexOf('विक्री दर_raw')>=0||k.indexOf('ಮಾರಾಟ ದರ_raw')>=0) rate=ans[k];
+      if(k.indexOf('loan amount_raw')>=0||k.indexOf('लोन राशि_raw')>=0||k.indexOf('कर्ज रक्कम_raw')>=0||k.indexOf('ಸಾಲದ ಮೊತ್ತ_raw')>=0) req=ans[k];
+    }
+    var monthly=milk*rate*30;
+    var maxLoan=Math.min(req,Math.round(monthly*4/1000)*1000);
+    var insKey=Object.keys(ans).filter(function(k){ return k.indexOf('nsurance')>=0&&k.indexOf('_raw')<0; })[0];
+    var insurance=insKey&&ans[insKey]==='Yes';
+    var badge=elig?'b-green':marg?'b-amber':'b-red';
+    var status=elig?t.statusApproved:marg?t.statusReview:t.statusRisk;
+    var stateKey=Object.keys(ans).filter(function(k){ return k==='State'||k==='राज्य'||k==='ರಾಜ್ಯ'; })[0];
+    var stateVal=stateKey?ans[stateKey]:'—';
+
+    document.getElementById('r-rows').innerHTML=
+      '<div class="mrow"><span class="mlbl">'+t.lblEligibility+'</span><span class="badge '+badge+'">'+status+'</span></div>'+
+      '<div class="mrow"><span class="mlbl">'+t.lblMonthly+'</span><span class="mval">₹'+Math.round(monthly).toLocaleString('en-IN')+'</span></div>'+
+      '<div class="mrow"><span class="mlbl">'+t.lblMaxLoan+'</span><span class="mval">₹'+Math.round(maxLoan).toLocaleString('en-IN')+'</span></div>'+
+      (insurance?'<div class="mrow"><span class="mlbl">'+t.lblInsurance+'</span><span class="badge b-green">'+t.lblInsuranceVal+'</span></div>':'')+
+      '<div class="mrow"><span class="mlbl">'+t.lblState+'</span><span class="mval">'+stateVal+'</span></div>';
+
+    var refid='SF-DL-'+Date.now().toString().slice(-8);
+    document.getElementById('r-refid').textContent=refid;
+    document.getElementById('r-ref').style.display='flex';
+    document.getElementById('r-ref-lbl').textContent=t.refLbl;
+  } else {
+    document.getElementById('r-title').textContent=type==='ineligible'?t.titleInelig:t.titleCancel;
+    document.getElementById('r-score').textContent='—';
+  }
+  document.getElementById('btn-score').textContent=t.scoreBtn;
+  document.getElementById('btn-newcall').textContent=t.newCallBtn;
+  document.getElementById('foot').style.display='flex';
+  buildProg();
+}
+
+// ─── SCORE INFO ──────────────────────────────────────────────────────────────
+function showScoreInfo(){ alert(L().scoreInfo); }
+
+// ─── RESET ───────────────────────────────────────────────────────────────────
+function reset(){
+  lang='en'; cur=0; ans={}; sec=0;
+  document.getElementById('timer').textContent='00:00';
+  document.getElementById('log').innerHTML='';
+  document.getElementById('result').style.display='none';
+  document.getElementById('foot').style.display='none';
+  document.getElementById('inp-zone').style.display='';
+  document.getElementById('hdr-tag').textContent=T.en.hdrTag;
+  document.getElementById('call-live').textContent=T.en.callLive;
+  document.getElementById('ivr-label').textContent=T.en.ivrLabel;
+  document.getElementById('r-score-lbl').textContent=T.en.scoreLbl;
+  document.getElementById('r-ref-lbl').textContent=T.en.refLbl;
+  // reset welcome screen
+  document.getElementById('prompt').textContent=T.en.welcome;
+  document.getElementById('subprompt').textContent=T.en.welcomeSub;
+  clearInterval(iv); iv=setInterval(tick,1000); render();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+document.getElementById('prompt').textContent=T.en.welcome;
+document.getElementById('subprompt').textContent=T.en.welcomeSub;
+iv=setInterval(tick,1000);
+render();
+</script>
+</body>
+</html>
